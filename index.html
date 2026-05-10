@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚠️ Déclaration de Fraude</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --red: #D00000;
+      --red-dark: #8B0000;
+      --red-glow: #ff2020;
+      --black: #0a0a0a;
+      --white: #f5f0eb;
+      --mono: 'IBM Plex Mono', monospace;
+      --display: 'Bebas Neue', sans-serif;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Pulsing red vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(180,0,0,0.5) 100%);
+      animation: pulse-vignette 1s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    @keyframes pulse-vignette {
+      from { opacity: 0.6; }
+      to   { opacity: 1; }
+    }
+
+    /* Grid background */
+    .grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(208,0,0,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(208,0,0,0.07) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      width: min(480px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      width: 100%;
+      background: var(--red);
+      padding: 6px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--white);
+      animation: blink 0.8s step-start infinite;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* Main card */
+    .card {
+      width: 100%;
+      border: 2px solid var(--red);
+      border-top: none;
+      background: rgba(10,10,10,0.97);
+      padding: 28px 28px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 0 60px rgba(208,0,0,0.35), inset 0 0 40px rgba(208,0,0,0.04);
+    }
+
+    .icon-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: 3px solid var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 30px rgba(208,0,0,0.6), inset 0 0 20px rgba(208,0,0,0.15);
+      animation: ring-pulse 1s ease-in-out infinite alternate;
+      flex-shrink: 0;
+    }
+
+    @keyframes ring-pulse {
+      from { box-shadow: 0 0 20px rgba(208,0,0,0.5), inset 0 0 10px rgba(208,0,0,0.1); }
+      to   { box-shadow: 0 0 50px rgba(255,30,30,0.9), inset 0 0 30px rgba(208,0,0,0.2); }
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(28px, 8vw, 42px);
+      letter-spacing: 0.08em;
+      color: var(--red-glow);
+      text-align: center;
+      text-shadow: 0 0 20px rgba(255,30,30,0.6);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(245,240,235,0.5);
+      text-align: center;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+    }
+
+    .message {
+      font-size: 13px;
+      line-height: 1.7;
+      color: rgba(245,240,235,0.8);
+      text-align: center;
+      max-width: 360px;
+    }
+
+    .message strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* Countdown */
+    .countdown-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245,240,235,0.4);
+    }
+
+    .countdown {
+      font-family: var(--display);
+      font-size: 52px;
+      color: var(--red-glow);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 30px rgba(255,30,30,0.7);
+      line-height: 1;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(208,0,0,0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red-dark), var(--red-glow));
+      width: 100%;
+      transform-origin: right;
+      border-radius: 2px;
+      transition: width 1s linear;
+    }
+
+    /* CTA Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--display);
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      box-shadow: 0 0 24px rgba(208,0,0,0.5);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn:hover {
+      background: var(--red-glow);
+      box-shadow: 0 0 40px rgba(255,30,30,0.8);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    /* Bottom bar */
+    .bottombar {
+      width: 100%;
+      border: 1px solid var(--red);
+      border-top: none;
+      background: rgba(208,0,0,0.08);
+      padding: 8px 16px;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,240,235,0.35);
+      text-align: center;
+    }
+
+    /* Glitch animation on h1 */
+    @keyframes glitch {
+      0%   { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
+      10%  { clip-path: inset(30% 0 50% 0); transform: translate(2px, 0); }
+      20%  { clip-path: inset(70% 0 10% 0); transform: translate(-1px, 0); }
+      30%  { clip-path: inset(0 0 0 0); transform: translate(0, 0); }
+      100% { clip-path: inset(0 0 0 0); transform: translate(0, 0); }
+    }
+
+    .glitch-wrap { position: relative; }
+    .glitch-wrap::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      font-family: var(--display);
+      font-size: inherit;
+      letter-spacing: inherit;
+      color: #00ffff;
+      text-shadow: none;
+      opacity: 0.4;
+      animation: glitch 4s steps(1) infinite;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+  <div class="grid"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <span><span class="dot"></span>ALERTE ACTIVE</span>
+      <span id="timestamp">--:--:--</span>
+    </div>
+
+    <div class="card">
+      <div class="icon-ring">🚨</div>
+
+      <h1 class="glitch-wrap" data-text="FRAUDE DÉTECTÉE">FRAUDE DÉTECTÉE</h1>
+      <p class="subtitle">Système de surveillance — Examen Sciences Physiques</p>
+
+      <div class="divider"></div>
+
+      <p class="message">
+        Ce QR code a été scanné pendant l'épreuve.<br/>
+        <strong>Une déclaration est en cours d'envoi.</strong><br/>
+        Veuillez patienter, le formulaire se charge…
+      </p>
+
+      <div class="countdown-wrap" style="visibility:hidden;">
+        <span class="countdown-label">secondes</span>
+        <span class="countdown" id="count">300</span>
+      </div>
+
+      <div class="progress-track" style="visibility:hidden;">
+        <div class="progress-bar" id="progress"></div>
+      </div>
+
+      <a class="btn" id="formBtn"
+         href="https://docs.google.com/forms/d/e/1FAIpQLSf71EvzfagVZkGFw-IQfgoLTDKMA7FAKO6W8HQxXkq17BUkkg/viewform?usp=publish-editor"
+         style="visibility:hidden; pointer-events:none;">
+        📋 REMPLIR LA DÉCLARATION
+      </a>
+    </div>
+
+    <div class="bottombar">
+      Établissement · Devoir de synthèse n°3 · Toute fraude est sanctionnée
+    </div>
+  </div>
+
+  <script>
+    // ── Timestamp ──────────────────────────────────────────
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('timestamp').textContent =
+        now.toLocaleTimeString('fr-FR');
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ── Alarm sound (Web Audio API — no file needed) ───────
+    function playAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function beep(freq, start, duration, vol = 0.6) {
+          const osc  = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+          gain.gain.setValueAtTime(0, ctx.currentTime + start);
+          gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + start + 0.01);
+          gain.gain.linearRampToValueAtTime(0, ctx.currentTime + start + duration - 0.01);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + duration);
+        }
+
+        // Alarm pattern: high-low-high × 3
+        const pattern = [880, 660, 880, 660, 880, 660];
+        pattern.forEach((freq, i) => beep(freq, i * 0.18, 0.15, 0.5));
+
+        // Second burst after 1.5s
+        setTimeout(() => {
+          pattern.forEach((freq, i) => beep(freq, i * 0.18, 0.15, 0.5));
+        }, 1500);
+
+      } catch(e) {
+        console.warn('Audio non supporté', e);
+      }
+    }
+
+    // ── Countdown + redirect ───────────────────────────────
+    const TOTAL = 300;   // 5 minutes
+    let remaining = TOTAL;
+    const countEl    = document.getElementById('count');
+    const progressEl = document.getElementById('progress');
+    const formUrl    = document.getElementById('formBtn').href;
+
+    function tick() {
+      remaining--;
+      countEl.textContent = remaining;
+      progressEl.style.width = ((remaining / TOTAL) * 100) + '%';
+      if (remaining <= 0) {
+        window.location.href = formUrl;
+      }
+    }
+
+    // Start everything on page load
+    window.addEventListener('load', () => {
+      playAlarm();
+      progressEl.style.width = '100%';
+      const timer = setInterval(() => {
+        tick();
+        if (remaining <= 0) clearInterval(timer);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
